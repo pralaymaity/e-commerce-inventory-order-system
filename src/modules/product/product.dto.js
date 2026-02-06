@@ -6,7 +6,6 @@ class GetDTO {
     this.name = props.name;
     this.categoryId = props.categoryId;
     this.brandName = props.brandName;
-    this.price = props.price;
 
     // Auto Generated Fields
     this.createdBy = props.createdBy;
@@ -22,7 +21,6 @@ class InsertDTO {
     this.name = props.name;
     this.categoryId = props.categoryId;
     this.brandName = props.brandName;
-    this.price = props.price;
     this.skus = props.skus;
     // Auto Generated Fields
     this.createdBy = props.createdBy;

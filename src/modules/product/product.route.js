@@ -6,6 +6,8 @@ const router = express.Router();
 
 router.use(AuthController.checkLogin);
 
+
+router.get( '/total-stock', ProductController.totalStockPerProduct );
 router.post( '/', ProductController.productCreate );
 router.get( '/', ProductController.getAll );
 router.get( '/:id', ProductController.get );

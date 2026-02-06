@@ -13,7 +13,7 @@ class ProductService extends CalmService {
   }
 
   async productCreate(data) {
-    console.log(data, "data +++++++++++++++++++");
+    // console.log(data, "data +++++++++++++++++++");
 
     try {
       const foundAdmin = await this.userModel.findOne({ _id: data.createdBy });
@@ -26,7 +26,6 @@ class ProductService extends CalmService {
         name: data.name,
         categoryId: data.categoryId,
         brandName: data.brandName,
-        price: data.price,
       });
 
       if (!product) {
@@ -47,7 +46,70 @@ class ProductService extends CalmService {
         });
       }
 
-      return {data : product.toJSON()}
+      return { data: product.toJSON() };
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  //	Total stock per product
+  async totalStockPerProduct(data) {
+    try {
+      const foundAdmin = await this.userModel.findOne({ _id: data.createdBy });
+
+      if (foundAdmin.role !== "admin") {
+        throw new CalmError("", "You are not authorized to see report");
+      }
+      const totalStock = await this.model.aggregate([
+        {
+          $lookup: {
+            from: "skus",
+            localField: "_id",
+            foreignField: "productId",
+            as: "skuField",
+          },
+        },
+        {
+          $unwind: {
+            path: "$skuField",
+          },
+        },
+        {
+          $lookup: {
+            from: "inventories",
+            localField: "skuField._id",
+            foreignField: "skuId",
+            as: "inventoryField",
+          },
+        },
+        {
+          $unwind: {
+            path: "$inventoryField",
+          },
+        },
+        {
+          $group: {
+            _id: "$name",
+            totalStock: {
+              $sum: "$inventoryField.stock",
+            },
+          },
+        },
+        {
+          $project: {
+            _id: 0,
+            name: "$_id",
+            totalStock: 1,
+          },
+        },
+        {
+          $sort: {
+            totalStock: -1,
+          },
+        },
+      ]);
+
+      return { data: this.parseObj(totalStock) };
     } catch (error) {
       throw error;
     }

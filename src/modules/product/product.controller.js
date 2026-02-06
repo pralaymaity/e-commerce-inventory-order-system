@@ -36,6 +36,21 @@ class ProductController extends CalmController {
       next(e);
     }
   }
+
+  //	Total stock per product
+  async totalStockPerProduct(req, res, next) {
+    try {
+      // if Authorized, Set Created By
+      if (req.user) {
+        req.body.createdBy = req.user._id;
+      }
+      const response = await this.service.totalStockPerProduct(req.body);
+
+      res.sendCalmResponse(response.data);
+    } catch (e) {
+      next(e);
+    }
+  }
 }
 
 module.exports = new ProductController(productService);

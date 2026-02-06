@@ -19,10 +19,6 @@ class Product {
           type: String,
           required: true,
         },
-        price: {
-          type: Number,
-          required: true,
-        },
         createdBy: {
           type: Schema.Types.ObjectId,
           ref: "user",
